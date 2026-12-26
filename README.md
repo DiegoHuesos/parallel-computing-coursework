@@ -90,8 +90,8 @@ The three [exam programs](exam1/) generate 100 million integer scores from 1 to 
 To reproduce the experiment from a fresh clone, run these commands in PowerShell with MinGW-w64 GCC on your path. Each program allocates about 400 MB for the input array and releases it on exit.
 
 ~~~powershell
-git clone https://github.com/DiegoHuesos/cpp-openmp-coursework.git
-cd cpp-openmp-coursework
+git clone https://github.com/DiegoHuesos/parallel-computing-coursework.git
+cd parallel-computing-coursework
 New-Item -ItemType Directory -Force build | Out-Null
 g++ -std=c++17 -O2 exam1/serial_scores.cpp -o build/serial_scores.exe
 g++ -std=c++17 -O2 -fopenmp exam1/parallel_scores.cpp -o build/parallel_scores.exe
