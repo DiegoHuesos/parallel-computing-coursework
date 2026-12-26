@@ -1,27 +1,26 @@
 # Parallel and Cloud Computing Coursework at ITAM
 
-Exercises, the first exam and lecture slides from ITAM’s Parallel and Cloud Computing course. The OpenMP exercises split work among threads in shared memory. The MPI exercises use messages to combine results from processes with separate memory.
+How do you divide a calculation among threads, processes or GPU kernels and check that the answer is still correct? In ITAM’s Parallel and Cloud Computing course, I explored that question with C++ and Python. This repository contains the exercises, exam work and eight sets of slides, including a separate exercise on serving a trained model with Flask.
 
 ## Course projects
 
-Isaías Jesús García Moreno and I developed two projects for the course. Each repository contains the implementations, data and analysis.
+Isaías Jesús García Moreno and I built two projects for the course. Both repositories include the code, data and analysis.
 
-| Project | Experiment |
+| Project | How we divided the work |
 | --- | --- |
-| [1. K-means with OpenMP](https://github.com/DiegoHuesos/cpp-openmp-kmeans-project) | Compare serial and multithreaded clustering on the same two-dimensional data. |
-| [2. Word count with MPI](https://github.com/DiegoHuesos/cpp-mpi-word-count-project) | Count words in six books sequentially, then assign one book to each MPI process. |
+| [K-means with OpenMP](https://github.com/DiegoHuesos/cpp-openmp-kmeans-project) | Threads assign two-dimensional points to clusters. We compare the parallel implementation with a serial baseline. |
+| [Word count with MPI](https://github.com/DiegoHuesos/cpp-mpi-word-count-project) | Six processes each count words in one book. We compare their results with a single process counting all six books. |
 
 ## Explore the coursework
 
-| Folder | What to try |
+| Material | What it demonstrates |
 | --- | --- |
-| [C++ basics](exercises/cpp-basics/) | Pass command-line arguments, inspect pointers and allocate a matrix. |
-| [OpenMP](exercises/openmp/) | Start a thread team, distribute loop iterations and compare reductions and chunk sizes. |
-| [MPI](exercises/mpi/) | Exchange messages between neighbors, try scatter/gather and compare serial and distributed prime counts. |
-| [CUDA and GPUs](exercises/cuda/Numba.ipynb) | Explore thread and block indices, host/device transfers, matrix multiplication and image filters in the original Numba workbook. |
-| [First exam](exams/credit-score-classification/) | Compare three ways to count credit scores in the same sample of 100 million. |
-| [Flask model deployment](flask-model-deployment/) | Train a classifier and call it from a web form or JSON client. |
-| [Course slides](slides/) | Eight original course PDFs in Spanish, linked below. |
+| [C++ basics](exercises/cpp-basics/) | Command-line arguments, pointers and matrix allocation. |
+| [OpenMP exercises](exercises/openmp/) | Threads share arrays. Loop scheduling assigns chunks of work, and reductions combine each thread’s partial result. |
+| [MPI exercises](exercises/mpi/) | Processes exchange messages. In the prime counter, each rank tests different candidates and rank 0 combines the counts with `MPI_Reduce`. |
+| [CUDA workbook](exercises/cuda/Numba.ipynb) | Numba kernels use thread and block indices, transfer arrays between host and device, multiply matrices and filter images. The last filter is the final exam exercise. |
+| [First exam](exams/credit-score-classification/) | Three C++ programs classify 100 million credit scores using a serial loop, an OpenMP reduction and dynamic scheduling. |
+| [Flask model deployment](flask-model-deployment/) | A web form and a JSON API call the same logistic regression model, trained on 20 labeled heart-rate examples. |
 
 ## Run from a clean clone
 
@@ -30,13 +29,12 @@ git clone https://github.com/DiegoHuesos/parallel-computing-coursework.git
 cd parallel-computing-coursework
 ~~~
 
-Run each example from the repository root. Only the MPI examples need an MPI runtime. The Flask exercise has its own Python dependencies.
+Run the commands from the repository root. Expand the exercise you want to try.
 
-The [CUDA workbook](exercises/cuda/Numba.ipynb) can be read on GitHub with its original cell outputs. For interactive use, open it in Jupyter with a CUDA-enabled Numba environment, NumPy, Matplotlib and scikit-image. Keep the [final exam image](exercises/cuda/input.png) beside the notebook. The workbook preserves the original interrupted timing run and failed eagle-image download. The matrix example uses the legacy NumPy alias `np.float` and allocates a 32 × 12 output for a 32 × 48 result.
+<details>
+<summary><strong>C++ and OpenMP · Windows PowerShell</strong></summary>
 
-### C++ and OpenMP
-
-On Windows, use PowerShell and MinGW-w64 GCC with OpenMP support.
+Use MinGW-w64 GCC with OpenMP support. This builds the argument example and four thread, loop and reduction exercises.
 
 ~~~powershell
 New-Item -ItemType Directory -Force build | Out-Null
@@ -53,19 +51,24 @@ foreach ($name in 'hello_omp','pragma_for','principal','parallel_array_sum') {
 .\build\parallel_array_sum.exe 10003 64 1
 ~~~
 
-Expect one greeting per thread, `Verified all 100 sums.` from the loop example, and `10100`, `2` and `1` from the sum, minimum and logical OR reductions. The benchmark takes an array length, chunk size and team mode (1 = maximum threads, 2 = half, 3 = one). It reports mean seconds over three runs, actual threads, chunk size and checksum. For 10,003 elements the checksum is 100,050,006.
+The loop example prints `Verified all 100 sums.` The reductions return a sum of **10,100**, a minimum of **2** and a match for the value **4**.
 
-To compare all 27 combinations of team and chunk size, run this from Git Bash after the PowerShell build.
+The array benchmark takes a length, chunk size and team mode (1 = maximum threads, 2 = half, 3 = one). Its CSV output records mean time over three runs, actual threads, chunk size and checksum. Run the sweep from Git Bash after building the executable.
 
 ~~~bash
 OMP_NUM_THREADS=4 OMP_DYNAMIC=FALSE bash exercises/openmp/experimento.sh 10003 ./build/parallel_array_sum.exe
 ~~~
 
-### MPI prime counting
+All 27 configurations returned the same checksum of **100,050,006** for 10,003 elements.
 
-Each MPI rank tests a different set of candidates. Rank 0 adds their counts with `MPI_Reduce`. Both versions print the upper limit, number of primes and elapsed seconds. For ten million the serial version and MPI with 1, 2 and 4 processes return **664,579**.
+</details>
 
-**Windows:** Install the Microsoft MPI runtime and SDK plus Visual Studio C++ Build Tools. Open an **x64 Native Tools Command Prompt** at the repository root.
+<details>
+<summary><strong>MPI prime counting · Windows or Linux</strong></summary>
+
+The serial and MPI programs print the upper limit, prime count and elapsed seconds. The serial run and MPI runs with 1, 2 and 4 processes all found **664,579** primes up to ten million.
+
+**Windows.** Install the Microsoft MPI runtime and SDK and Visual Studio C++ Build Tools. Run these commands in an **x64 Native Tools Command Prompt**.
 
 ~~~bat
 if not exist build mkdir build
@@ -75,7 +78,7 @@ build\primes.exe
 mpiexec -n 4 build\primes_parallel.exe
 ~~~
 
-**Linux:** Use GCC and Open MPI. The example allows four processes to share the available cores so it also runs on smaller machines.
+**Linux.** Use GCC and Open MPI. The launcher allows four processes to share the available cores on a smaller machine.
 
 ~~~bash
 mkdir -p build
@@ -85,9 +88,12 @@ mpic++ -std=c++17 -O2 exercises/mpi/primes_parallel.cpp -o build/primes_parallel
 mpiexec --oversubscribe -n 4 ./build/primes_parallel
 ~~~
 
-### First exam
+</details>
 
-The serial baseline and both OpenMP variants count scores at or below 50 and above 50. The single-counter reduction derives the upper count from the total. The dynamically scheduled version counts both groups in chunks of 100. In PowerShell, with the same compiler as above:
+<details>
+<summary><strong>First exam · Windows PowerShell</strong></summary>
+
+Use MinGW-w64 GCC. Each program uses about 400 MB of memory to classify the same sample. The first OpenMP version counts scores at or below 50 and derives the remaining count. The second counts both groups using chunks of 100.
 
 ~~~powershell
 New-Item -ItemType Directory -Force build | Out-Null
@@ -99,11 +105,23 @@ foreach ($name in 'parallel_scores','dynamic_schedule_scores') {
 }
 ~~~
 
-Each program uses about 400 MB for the scores. With seed 42 and MinGW-w64 GCC 12.1 on Windows, all three counted **50,052,345** lower scores and **49,947,655** upper scores. Other C runtimes can generate a different sequence with the same seed.
+With seed 42 and MinGW-w64 GCC 12.1, all three counted **50,052,345** scores at or below 50 and **49,947,655** above 50. The generated sample can vary across C runtimes.
 
-### Flask model deployment
+</details>
 
-The training script fits logistic regression to 20 labeled heart-rate examples using a fixed 70/30 train/test split. The Spanish labels illustrate model deployment and have no clinical validation. From PowerShell with Python 3.13:
+<details>
+<summary><strong>CUDA workbook · Jupyter and Numba</strong></summary>
+
+Open the [original notebook](exercises/cuda/Numba.ipynb) on GitHub to see the saved outputs. To run cells interactively, use Jupyter with CUDA-enabled Numba, NumPy, Matplotlib and scikit-image. Keep the [final exam image](exercises/cuda/input.png) beside the notebook.
+
+The CUDA simulator verified thread indexing and doubling, both vector-addition kernels and both image filters on test arrays. A full run on a physical GPU is unverified. The archived outputs include an interrupted timing run and a failed eagle-image download. The matrix example uses the legacy `np.float` alias and allocates 32 × 12 elements for an expected 32 × 48 result.
+
+</details>
+
+<details>
+<summary><strong>Flask model deployment · Windows PowerShell</strong></summary>
+
+Use Python 3.13. The training script uses a fixed 70/30 train/test split and writes the model beside the app. Its labels are part of a classroom exercise and have no clinical validation.
 
 ~~~powershell
 python -m venv .venv
@@ -112,15 +130,19 @@ python -m venv .venv
 .\.venv\Scripts\python.exe flask-model-deployment/app.py
 ~~~
 
-Open `http://127.0.0.1:8080/` to load the form (`GET /`). Submitting it calls `POST /clasificaweb`. For the JSON endpoint (`POST /clasificaapi`), run the example client from a second PowerShell window at the repository root:
+Open `http://127.0.0.1:8080/` to load the form. It submits to `POST /clasificaweb`. To try `POST /clasificaapi`, run the client in a second PowerShell window at the repository root.
 
 ~~~powershell
 .\.venv\Scripts\python.exe flask-model-deployment/realiza_solicitud.py
 ~~~
 
-The client sends `{"frecuencia": 100}` and prints `Sano-`. The form shows `Sano` for 70 and `Taquicardia` for 180. The API appends a hyphen to each label.
+The client sends `{"frecuencia": 100}` and prints `Sano-`. The form returns `Sano` for 70 and `Taquicardia` for 180. The JSON endpoint appends a hyphen to each label.
+
+</details>
 
 ## Course slides
+
+The original PDFs are in Spanish.
 
 1. [Syllabus](slides/0_Temario.pdf)
 2. [Introduction and parallel architectures](slides/1_Introduccion%20y%20arquitecturas%20paralelas.pdf)
