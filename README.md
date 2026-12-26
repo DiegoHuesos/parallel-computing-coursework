@@ -1,6 +1,6 @@
 # C++ Parallel Computing Coursework
 
-C++ exercises from a parallel computing class. The OpenMP examples divide array operations among threads that share memory. The MPI examples exchange messages between processes and compare a distributed prime count with a serial reference.
+Coursework from a parallel computing class. The C++ exercises use OpenMP to divide array operations among threads and MPI to exchange messages between processes. The first exam compares serial and parallel credit-score counts. A separate Python exercise deploys a small classification model through Flask.
 
 ## How parallelism works
 
@@ -74,6 +74,47 @@ mpiexec -n 4 ./build/primes_parallel
 
 Both programs print the inclusive upper limit, prime count and elapsed seconds. Change `-n` to compare the same problem across process counts.
 
+## First exam: credit-score classification
+
+The three [exam programs](exam1/) generate 100 million integer scores from 1 to 100. Each score of 50 or below goes in the lower group. The serial version counts both groups, `parallel_scores.cpp` uses a 12-thread OpenMP reduction and derives the upper count from the total, and `a.cpp` requests 10 threads and counts both groups with dynamic scheduling in chunks of 100.
+
+To reproduce the experiment from a fresh clone, run these commands in PowerShell with MinGW-w64 GCC on your path. Each program allocates about 400 MB for the input array and releases it on exit.
+
+~~~powershell
+git clone https://github.com/DiegoHuesos/cpp-openmp-coursework.git
+cd cpp-openmp-coursework
+New-Item -ItemType Directory -Force build | Out-Null
+g++ -std=c++17 -O2 exam1/serial_scores.cpp -o build/serial_scores.exe
+g++ -std=c++17 -O2 -fopenmp exam1/parallel_scores.cpp -o build/parallel_scores.exe
+g++ -std=c++17 -O2 -fopenmp exam1/a.cpp -o build/a.exe
+.\build\serial_scores.exe
+.\build\parallel_scores.exe
+.\build\a.exe
+~~~
+
+All three use seed 42 so you can compare counts on the same C runtime. The sequence produced by `rand()` can differ across platforms. The two counts should always add up to 100 million.
+
+## Flask model deployment exercise
+
+The [Flask app](Flask/) serves a Spanish-language form and a JSON endpoint. Both pass a single heart-rate value to a scikit-learn logistic regression model. The training script contains the 20 labeled examples and uses a fixed 70/30 train/test split. The labels are outputs of a classroom exercise and have no clinical validation.
+
+From the repository root, use Python 3.13 and PowerShell to install the dependencies, generate `Flask/modelo.pkl` and start the local server. Run the training step once per fresh environment.
+
+~~~powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r Flask/requirements.txt
+.\.venv\Scripts\python.exe Flask/creacion_modelo.py
+.\.venv\Scripts\python.exe Flask/app.py
+~~~
+
+Open `http://127.0.0.1:8080/` to try the form. To call the API while the server is running, open another PowerShell window in the repository root and run `.\.venv\Scripts\python.exe Flask/realiza_solicitud.py`.
+
+| Method | Path | Input and output |
+| --- | --- | --- |
+| GET | `/` | Displays the heart-rate form. |
+| POST | `/clasificaweb` | Accepts the form field `frecuencia` and renders the predicted label below the form. |
+| POST | `/clasificaapi` | Accepts JSON such as `{"frecuencia": 70}` and returns a JSON string. The original API labels include a trailing hyphen (`"Sano-"` or `"Taquicardia-"`). |
+
 ## Verified results
 
 | Exercise | Windows runs | Result |
@@ -81,6 +122,8 @@ Both programs print the inclusive upper limit, prime count and elapsed seconds. 
 | Prime counting | Serial and Microsoft MPI with 1, 2 and 4 processes | For limits 10 through 10,000,000 in powers of ten, every run returned 4, 25, 168, 1,229, 9,592, 78,498 and 664,579 primes, respectively. |
 | OpenMP reductions | 1, 2 and 4 threads | Every run printed `Suma: 10100`, `Minimo: 2` and `Encontrado: 1`. |
 | Elementwise sum | 10,003 elements, 1, 2 and 4 threads, nine chunk sizes | All 27 configurations passed the element checks and returned the same checksum, 100,050,006. |
+| First exam | All three sources compiled with GCC 12.1 in a clean Windows clone | Each program counted 50,052,345 scores at or below 50 and 49,947,655 above 50. |
+| Flask deployment | Fresh Python 3.13 virtual environment, Flask 3.1.3 and scikit-learn 1.10.0 | The home page loaded. The form and API both classified 70 as `Sano` and 180 as `Taquicardia`; the example API client returned `Sano-` for 100. |
 
 ## Course slides
 
@@ -101,6 +144,9 @@ The original course materials are in Spanish, listed in course order.
 
 | File | Purpose |
 | --- | --- |
+| [`exam1/serial_scores.cpp`](exam1/serial_scores.cpp), [`parallel_scores.cpp`](exam1/parallel_scores.cpp) and [`a.cpp`](exam1/a.cpp) | First exam solutions for the serial count, single-counter OpenMP reduction and dynamically scheduled two-counter reduction. |
+| [`Flask/creacion_modelo.py`](Flask/creacion_modelo.py) and [`requirements.txt`](Flask/requirements.txt) | Model training data and script, plus the Python dependencies for the exercise. |
+| [`Flask/app.py`](Flask/app.py), [`templates/index.html`](Flask/templates/index.html) and [`realiza_solicitud.py`](Flask/realiza_solicitud.py) | Local server, HTML form and example API client. |
 | [`C++/arguments.cpp`](C%2B%2B/arguments.cpp) | Prints command-line arguments using `argc` and `argv`. |
 | [`C++/hola_mundo.cpp`](C%2B%2B/hola_mundo.cpp) | Explores pointers, addresses, and stack and heap arrays. Its stack array is read before initialization, so those printed values are unreliable. |
 | [`C++/matrix.cpp`](C%2B%2B/matrix.cpp) | Starter file with an empty `main`. |
