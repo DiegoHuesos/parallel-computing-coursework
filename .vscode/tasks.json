@@ -1,0 +1,41 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Create build directory",
+			"type": "process",
+			"command": "mkdir",
+			"args": ["-p", "build"],
+			"windows": {
+				"command": "powershell",
+				"args": ["-NoProfile", "-Command", "New-Item -ItemType Directory -Force build | Out-Null"]
+			},
+			"options": { "cwd": "${workspaceFolder}" },
+			"problemMatcher": []
+		},
+		{
+			"type": "cppbuild",
+			"label": "Build active C++ or OpenMP exercise",
+			"dependsOn": "Create build directory",
+			"command": "g++",
+			"args": [
+				"-fdiagnostics-color=always",
+				"-g",
+				"${file}",
+				"-o",
+				"${workspaceFolder}/build/${fileBasenameNoExtension}",
+				"-fopenmp"
+			],
+			"options": {
+				"cwd": "${fileDirname}"
+			},
+			"problemMatcher": [
+				"$gcc"
+			],
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			}
+		}
+	]
+}

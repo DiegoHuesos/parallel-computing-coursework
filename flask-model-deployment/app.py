@@ -7,7 +7,7 @@ from pathlib import Path
 app = Flask(__name__)
 model_path = Path(__file__).with_name("modelo.pkl")
 if not model_path.exists():
-    raise SystemExit("From the repository root, run python Flask/creacion_modelo.py first.")
+    raise SystemExit("From the repository root, run python flask-model-deployment/creacion_modelo.py first.")
 with model_path.open("rb") as source:
     modelo = pickle.load(source)
 
