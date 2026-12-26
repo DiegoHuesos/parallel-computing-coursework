@@ -18,6 +18,7 @@ Isaías Jesús García Moreno and I developed two projects for the course. Each 
 | [C++ basics](exercises/cpp-basics/) | Pass command-line arguments, inspect pointers and allocate a matrix. |
 | [OpenMP](exercises/openmp/) | Start a thread team, distribute loop iterations and compare reductions and chunk sizes. |
 | [MPI](exercises/mpi/) | Exchange messages between neighbors, try scatter/gather and compare serial and distributed prime counts. |
+| [CUDA and GPUs](exercises/cuda/Numba.ipynb) | Explore thread and block indices, host/device transfers, matrix multiplication and image filters in the original Numba workbook. |
 | [First exam](exams/credit-score-classification/) | Compare three ways to count credit scores in the same sample of 100 million. |
 | [Flask model deployment](flask-model-deployment/) | Train a classifier and call it from a web form or JSON client. |
 | [Course slides](slides/) | Eight original course PDFs in Spanish, linked below. |
@@ -30,6 +31,8 @@ cd parallel-computing-coursework
 ~~~
 
 Run each example from the repository root. Only the MPI examples need an MPI runtime. The Flask exercise has its own Python dependencies.
+
+The [CUDA workbook](exercises/cuda/Numba.ipynb) can be read on GitHub with its original cell outputs. For interactive use, open it in Jupyter with a CUDA-enabled Numba environment, NumPy, Matplotlib and scikit-image. Keep the [final exam image](exercises/cuda/input.png) beside the notebook. The workbook preserves the original interrupted timing run and failed eagle-image download. The matrix example uses the legacy NumPy alias `np.float` and allocates a 32 × 12 output for a 32 × 48 result.
 
 ### C++ and OpenMP
 
@@ -126,4 +129,4 @@ The client sends `{"frecuencia": 100}` and prints `Sano-`. The form shows `Sano`
 5. [MPI](slides/4_MPI.pdf)
 6. [Machine learning model deployment](slides/5_DespliegueModeloMachineLearning.pdf)
 7. [Closing project](slides/6_Proyecto%20Clausura%202023.pdf)
-8. [CUDA and GPUs](slides/7_CUDA-GPUs.pdf)
+8. [CUDA and GPUs](slides/7_CUDA-GPUs.pdf) · [Companion workbook](exercises/cuda/Numba.ipynb)
