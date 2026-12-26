@@ -72,14 +72,14 @@ build\primes.exe
 mpiexec -n 4 build\primes_parallel.exe
 ~~~
 
-**Linux:** Use GCC and an MPI implementation such as Open MPI.
+**Linux:** Use GCC and Open MPI. The example allows four processes to share the available cores so it also runs on smaller machines.
 
 ~~~bash
 mkdir -p build
 g++ -std=c++17 -O2 exercises/mpi/primes.cpp -o build/primes
 mpic++ -std=c++17 -O2 exercises/mpi/primes_parallel.cpp -o build/primes_parallel
 ./build/primes
-mpiexec -n 4 ./build/primes_parallel
+mpiexec --oversubscribe -n 4 ./build/primes_parallel
 ~~~
 
 ### First exam
