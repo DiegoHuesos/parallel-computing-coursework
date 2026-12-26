@@ -1,6 +1,15 @@
-# C++ Parallel Computing Coursework
+# Parallel and Cloud Computing Coursework at ITAM
 
-Coursework from a parallel computing class. The C++ exercises use OpenMP to divide array operations among threads and MPI to exchange messages between processes. The first exam compares serial and parallel credit-score counts. A separate Python exercise deploys a small classification model through Flask.
+This repository collects exercises, the first exam and slides from ITAM’s Parallel and Cloud Computing course. The C++ exercises use OpenMP threads and MPI processes. A Python exercise serves a trained model through Flask.
+
+## Course projects
+
+Isaías Jesús García Moreno and I developed two projects for the course. Each repository includes its own code, data and analysis.
+
+| Project | What we compared |
+| --- | --- |
+| [1. K-means with OpenMP](https://github.com/DiegoHuesos/cpp-openmp-kmeans-project) | How a serial implementation and a team of threads cluster the same two-dimensional data points. |
+| [2. Word count with MPI](https://github.com/DiegoHuesos/cpp-mpi-word-count-project) | Counting words in six books sequentially and distributing the same work across six MPI processes, one per book. |
 
 ## How parallelism works
 
