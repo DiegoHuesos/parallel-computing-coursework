@@ -82,6 +82,21 @@ Both programs print the inclusive upper limit, prime count and elapsed seconds. 
 | OpenMP reductions | 1, 2 and 4 threads | Every run printed `Suma: 10100`, `Minimo: 2` and `Encontrado: 1`. |
 | Elementwise sum | 10,003 elements, 1, 2 and 4 threads, nine chunk sizes | All 27 configurations passed the element checks and returned the same checksum, 100,050,006. |
 
+## Course slides
+
+The original course materials are in Spanish, listed in course order.
+
+| PDF | Topic |
+| --- | --- |
+| [0. Temario](Slides/0_Temario.pdf) | Course syllabus |
+| [1. Introducción y arquitecturas paralelas](Slides/1_Introduccion%20y%20arquitecturas%20paralelas.pdf) | Introduction to parallel architectures |
+| [2. OpenMP](Slides/2_OpenMP.pdf) | Shared-memory programming with OpenMP |
+| [3. Proyecto de apertura](Slides/3_ProyectoApertura2023.pdf) | Opening project, 2023 |
+| [4. MPI](Slides/4_MPI.pdf) | Message passing with MPI |
+| [5. Despliegue de un modelo de machine learning](Slides/5_DespliegueModeloMachineLearning.pdf) | Machine learning model deployment |
+| [6. Proyecto de clausura](Slides/6_Proyecto%20Clausura%202023.pdf) | Closing project, 2023 |
+| [7. CUDA y GPUs](Slides/7_CUDA-GPUs.pdf) | GPU programming with CUDA |
+
 ## Repository files
 
 | File | Purpose |
